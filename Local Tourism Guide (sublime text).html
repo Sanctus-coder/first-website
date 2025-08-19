@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discover Rwanda - Local Tourism Guide</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #008f39;
+            --secondary: #fcd116;
+            --accent: #00a1de;
+            --dark: #20603d;
+            --light: #f8f9fa;
+        }
+
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        /* Header & Navigation */
+        header {
+            background: rgba(0, 0, 0, 0.7);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            padding: 15px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.3s ease;
+        }
+
+        header.scrolled {
+            background: var(--dark);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo img {
+            height: 40px;
+        }
+
+        .logo h1 {
+            color: white;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .logo span {
+            color: var(--secondary);
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 25px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 1.1rem;
+            transition: color 0.3s;
+            position: relative;
+        }
+
+        nav a:hover {
+            color: var(--secondary);
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--secondary);
+            transition: width 0.3s;
+        }
+
+        nav a:hover::after {
+            width: 100%;
+        }
+
+        .language-toggle {
+            background: transparent;
+            border: 1px solid var(--secondary);
+            color: var(--secondary);
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .language-toggle:hover {
+            background: var(--secondary);
+            color: var(--dark);
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 100vh;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .hero-video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -1;
+        }
+
+        .hero-content {
+            color: white;
+            max-width: 900px;
+            padding: 20px;
+            z-index: 2;
+            margin-top: 50px;
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+            animation: fadeInDown 1s ease;
+        }
+
+        .hero p {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            text-shadow: 0 1px 5px rgba(0,0,0,0.5);
+            animation: fadeInUp 1s ease 0.2s forwards;
+            opacity: 0;
+        }
+
+        .cta-button {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            padding: 15px 35px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+            animation: fadeInUp 1s ease 0.4s forwards;
+            opacity: 0;
+            border: 2px solid transparent;
+        }
+
+        .cta-button:hover {
+            background: transparent;
+            border-color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.2), rgba(32, 96, 61, 0.7));
+            z-index: 1;
+        }
+
+        /* Map Section */
+        .section {
+            padding: 100px 5%;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .section-header h2 {
+            font-size: 2.8rem;
+            color: var(--dark);
+            margin-bottom: 20px;
+            position: relative;
+            display: inline-block;
+        }
+
+        .section-header h2::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background: var(--secondary);
+            border-radius: 2px;
+        }
+
+        .section-header p {
+            color: #666;
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 20px auto 0;
+            line-height: 1.6;
+        }
+
+        .map-container {
+            position: relative;
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+
+        .base-map {
+            width: 100%;
+            height: 500px;
+            background: #e9f5eb;
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .marker {
+            position: absolute;
+            transform: translate(-50%, -100%);
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .marker:hover {
+            transform: translate(-50%, -100%) scale(1.1);
+        }
+
+        .pin {
+            width: 30px;
+            height: 30px;
+            background: var(--primary);
+            border-radius: 50% 50% 50% 0;
+            transform: rotate(-45deg);
+            position: relative;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+
+        .pin::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 15px;
+            height: 15px;
+            background: white;
+            border-radius: 50%;
+        }
+
+        .info {
+            position: absolute;
+            bottom: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            white-space: nowrap;
+            font-weight: 600;
+            color: var(--dark);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .marker:hover .info {
+            opacity: 1;
+        }
+
+        /* Cultural Gallery */
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+        }
+
+        .card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .card-content {
+            padding: 20px;
+        }
+
+        .card h3 {
+            font-size: 1.4rem;
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+
+        .card p {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .card .btn {
+            display: inline-block;
+            background: var(--accent);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: background 0.3s;
+        }
+
+        .card .btn:hover {
+            background: var(--dark);
+        }
+
+        /* Itinerary Planner */
+        .planner {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .options {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .options select, .options button {
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+        }
+
+        .options select {
+            border: 2px solid #ddd;
+            background: white;
+            min-width: 200px;
+        }
+
+        .options button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        .options button:hover {
+            background: var(--dark);
+        }
+
+        .itinerary-result {
+            background: #f9f9f9;
+            border-radius: 10px;
+            padding: 30px;
+            min-height: 300px;
+        }
+
+        .itinerary-day {
+            margin-bottom: 25px;
+            padding-bottom: 25px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .itinerary-day:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .itinerary-day h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .itinerary-day ul {
+            list-style: none;
+            padding-left: 20px;
+        }
+
+        .itinerary-day li {
+            margin-bottom: 10px;
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .itinerary-day li::before {
+            content: '\f5a0';
+            font-family: 'Font Awesome 5 Free';
+            font-weight: 900;
+            position: absolute;
+            left: 0;
+            top: 2px;
+            color: var(--secondary);
+        }
+
+        /* Reviews Section */
+        .reviews {
+            background: linear-gradient(rgba(32, 96, 61, 0.9), rgba(32, 96, 61, 0.9)), url('https://images.unsplash.com/photo-1580327344181-c1163234e5a0?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2000&q=80');
+            background-size: cover;
+            background-attachment: fixed;
+            color: white;
+            text-align: center;
+            padding: 100px 5%;
+        }
+
+        .review-carousel {
+            max-width: 800px;
+            margin: 50px auto;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 40px;
+            position: relative;
+        }
+
+        .review {
+            display: none;
+        }
+
+        .review.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .review img {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--secondary);
+            margin-bottom: 20px;
+        }
+
+        .review-text {
+            font-size: 1.2rem;
+            font-style: italic;
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+
+        .review-author {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--secondary);
+        }
+
+        .stars {
+            color: var(--secondary);
+            margin: 15px 0;
+            font-size: 1.3rem;
+        }
+
+        .carousel-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .carousel-control {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .carousel-control:hover {
+            background: var(--secondary);
+            color: var(--dark);
+        }
+
+        .add-review {
+            background: transparent;
+            border: 2px solid var(--secondary);
+            color: var(--secondary);
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: all 0.3s;
+        }
+
+        .add-review:hover {
+            background: var(--secondary);
+            color: var(--dark);
+        }
+
+        /* Footer */
+        footer {
+            background: var(--dark);
+            color: white;
+            padding: 60px 5% 30px;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .footer-column h3 {
+            font-size: 1.4rem;
+            margin-bottom: 25px;
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        .footer-column h3::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 3px;
+            background: var(--secondary);
+        }
+
+        .footer-column p {
+            line-height: 1.8;
+            opacity: 0.8;
+            margin-bottom: 20px;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .social-links a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            color: white;
+            transition: all 0.3s;
+        }
+
+        .social-links a:hover {
+            background: var(--secondary);
+            color: var(--dark);
+            transform: translateY(-3px);
+        }
+
+        .footer-column ul {
+            list-style: none;
+        }
+
+        .footer-column ul li {
+            margin-bottom: 12px;
+        }
+
+        .footer-column ul li a {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-column ul li a:hover {
+            color: var(--secondary);
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            opacity: 0.7;
+        }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .hero h1 {
+                font-size: 3rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                padding: 15px;
+            }
+            
+            nav ul {
+                margin: 15px 0;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            .hero p {
+                font-size: 1.2rem;
+            }
+            
+            .section-header h2 {
+                font-size: 2.2rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .options {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .planner {
+                padding: 25px 15px;
+            }
+            
+            .gallery {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header & Navigation -->
+    <header>
+        <div class="logo">
+            <h1>Discover<span>Rwanda</span></h1>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="#home">Home</a></li>
+                <li><a href="#explore">Explore</a></li>
+                <li><a href="#culture">Culture</a></li>
+                <li><a href="#itinerary">Plan Trip</a></li>
+                <li><a href="#reviews">Reviews</a></li>
+            </ul>
+        </nav>
+        <button class="language-toggle">EN / KIN</button>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <video class="hero-video" autoplay muted loop>
+            <source src="https://assets.mixkit.co/videos/preview/mixkit-waves-coming-to-the-beach-5016-large.mp4" type="video/mp4">
+        </video>
+        <div class="overlay"></div>
+        <div class="hero-content">
+            <h1>Discover the Hidden Treasures of Rwanda</h1>
+            <p>Experience the land of a thousand hills - from majestic volcanoes to vibrant cultural heritage</p>
+            <a href="#explore" class="cta-button">Start Exploring</a>
+        </div>
+    </section>
+
+    <!-- Explore Section -->
+    <section class="section" id="explore">
+        <div class="section-header">
+            <h2>Explore Rwanda's Treasures</h2>
+            <p>Discover the breathtaking landscapes, wildlife, and cultural sites that make Rwanda truly unique</p>
+        </div>
+        <div class="map-container">
+            <div class="base-map">
+                <!-- Volcanoes National Park Marker -->
+                <div class="marker" style="top: 20%; left: 30%;">
+                    <div class="pin"></div>
+                    <div class="info">Volcanoes National Park</div>
+                </div>
+                <!-- Nyungwe Forest Marker -->
+                <div class="marker" style="top: 60%; left: 20%;">
+                    <div class="pin"></div>
+                    <div class="info">Nyungwe Forest</div>
+                </div>
+                <!-- Akagera National Park Marker -->
+                <div class="marker" style="top: 40%; left: 70%;">
+                    <div class="pin"></div>
+                    <div class="info">Akagera National Park</div>
+                </div>
+                <!-- Lake Kivu Marker -->
+                <div class="marker" style="top: 50%; left: 40%;">
+                    <div class="pin"></div>
+                    <div class="info">Lake Kivu</div>
+                </div>
+                <!-- Kigali City Marker -->
+                <div class="marker" style="top: 45%; left: 55%;">
+                    <div class="pin"></div>
+                    <div class="info">Kigali City</div>
+                </div>
+                <!-- King's Palace Marker -->
+                <div class="marker" style="top: 55%; left: 45%;">
+                    <div class="pin"></div>
+                    <div class="info">King's Palace</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Culture Section -->
+    <section class="section" id="culture">
+        <div class="section-header">
+            <h2>Cultural Experiences</h2>
+            <p>Immerse yourself in Rwanda's rich traditions, arts, and community life</p>
+        </div>
+        <div class="gallery">
+            <div class="card">
+                <img src="https://images.unsplash.com/photo-1574785525106-c2a0f11324e8?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" alt="Traditional Dance">
+                <div class="card-content">
+                    <h3>Intore Dance Performances</h3>
+                    <p>Experience the vibrant and energetic traditional dances of Rwanda, performed by skilled dancers in colorful attire.</p>
+                    <a href="#" class="btn">Learn More</a>
+                </div>
+            </div>
+            <div class="card">
+                <img src="https://images.unsplash.com/photo-1605027990122-2fd4f9f1d6c7?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" alt="Imigongo Art">
+                <div class="card-content">
+                    <h3>Imigongo Art Workshops</h3>
+                    <p>Learn the traditional Rwandan art of creating geometric patterns using cow dung and natural pigments.</p>
+                    <a href="#" class="btn">Learn More</a>
+                </div>
+            </div>
+            <div class="card">
+                <img src="https://images.unsplash.com/photo-1620827388311-1b7f5aec1fdc?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" alt="Coffee Making">
+                <div class="card-content">
+                    <h3>Coffee Making Experience</h3>
+                    <p>Participate in the traditional process of coffee making - from bean to cup - in rural Rwanda.</p>
+                    <a href="#" class="btn">Learn More</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Itinerary Section -->
+    <section class="section" id="itinerary">
+        <div class="section-header">
+            <h2>Plan Your Trip</h2>
+            <p>Create your perfect Rwandan adventure with our customizable itinerary planner</p>
+        </div>
+        <div class="planner">
+            <div class="options">
+                <select id="duration">
+                    <option value="3">3 Days</option>
+                    <option value="5" selected>5 Days</option>
+                    <option value="7">7 Days</option>
+                    <option value="10">10 Days</option>
+                </select>
+                <select id="interest">
+                    <option value="wildlife">Wildlife Focus</option>
+                    <option value="culture" selected>Cultural Experience</option>
+                    <option value="adventure">Adventure & Hiking</option>
+                    <option value="relax">Relaxation</option>
+                </select>
+                <button id="generate-btn">Create Itinerary</button>
+            </div>
+            <div id="itinerary-result">
+                <div class="itinerary-day">
+                    <h3>Day 1: Arrival in Kigali</h3>
+                    <ul>
+                        <li>Arrive at Kigali International Airport</li>
+                        <li>Transfer to your hotel and check-in</li>
+                        <li>Visit the Kigali Genocide Memorial</li>
+                        <li>Explore Kimironko Market</li>
+                        <li>Dinner at a local restaurant</li>
+                    </ul>
+                </div>
+                <div class="itinerary-day">
+                    <h3>Day 2: Cultural Immersion</h3>
+                    <ul>
+                        <li>Travel to Nyanza to visit the King's Palace Museum</li>
+                        <li>Participate in traditional craft workshop</li>
+                        <li>Enjoy a traditional Rwandan lunch</li>
+                        <li>Travel to Huye to visit the Ethnographic Museum</li>
+                        <li>Overnight in Butare</li>
+                    </ul>
+                </div>
+                <div class="itinerary-day">
+                    <h3>Day 3: Nyungwe Forest Adventure</h3>
+                    <ul>
+                        <li>Morning canopy walk in Nyungwe Forest</li>
+                        <li>Guided chimpanzee tracking experience</li>
+                        <li>Visit a tea plantation and factory</li>
+                        <li>Travel to Lake Kivu</li>
+                        <li>Relax at Lake Kivu beach</li>
+                    </ul>
+                </div>
+                <div class="itinerary-day">
+                    <h3>Day 4: Lake Kivu & Volcanoes</h3>
+                    <ul>
+                        <li>Morning boat trip on Lake Kivu</li>
+                        <li>Visit coffee washing station</li>
+                        <li>Travel to Musanze near Volcanoes National Park</li>
+                        <li>Cultural evening with Intore dancers</li>
+                    </ul>
+                </div>
+                <div class="itinerary-day">
+                    <h3>Day 5: Gorilla Trekking & Departure</h3>
+                    <ul>
+                        <li>Early morning gorilla trekking experience</li>
+                        <li>Visit Iby'Iwacu Cultural Village</li>
+                        <li>Return to Kigali for souvenir shopping</li>
+                        <li>Transfer to airport for departure</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Reviews Section -->
+    <section class="reviews" id="reviews">
+        <div class="section-header">
+            <h2>Traveler Stories</h2>
+            <p>Hear from visitors who have experienced the magic of Rwanda</p>
+        </div>
+        <div class="review-carousel">
+            <div class="review active">
+                <img src="https://randomuser.me/api/portraits/women/45.jpg" alt="Sarah Johnson">
+                <div class="stars">
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                </div>
+                <p class="review-text">"The gorilla trekking in Volcanoes National Park was the most incredible wildlife experience of my life. Our guide was knowledgeable and the gorillas were majestic. Rwanda's beauty and the warmth of its people left me speechless."</p>
+                <p class="review-author">- Sarah Johnson, USA</p>
+            </div>
+            <div class="review">
+                <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="David Müller">
+                <div class="stars">
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star-half-alt"></i>
+                </div>
+                <p class="review-text">"Nyungwe Forest was breathtaking! The canopy walk was thrilling and spotting chimpanzees in their natural habitat was unforgettable. Rwanda's commitment to conservation is truly inspiring."</p>
+                <p class="review-author">- David Müller, Germany</p>
+            </div>
+            <div class="review">
+                <img src="https://randomuser.me/api/portraits/women/68.jpg" alt="Amina Diallo">
+                <div class="stars">
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                </div>
+                <p class="review-text">"Learning about Rwanda's culture at the Iby'Iwacu village was the highlight of our trip. The people welcomed us with open arms and taught us so much about their traditions. A truly transformative experience!"</p>
+                <p class="review-author">- Amina Diallo, Senegal</p>
+            </div>
+            <div class="carousel-controls">
+                <div class="carousel-control prev">
+                    <i class="fas fa-chevron-left"></i>
+                </div>
+                <div class="carousel-control next">
+                    <i class="fas fa-chevron-right"></i>
+                </div>
+            </div>
+        </div>
+        <button class="add-review">Share Your Experience</button>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-column">
+                <h3>About Discover Rwanda</h3>
+                <p>We're dedicated to showcasing the authentic beauty of Rwanda - from its stunning landscapes to its rich cultural heritage. Our mission is to connect travelers with unforgettable experiences.</p>
+                <div class="social-links">
+                    <a href="#"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-youtube"></i></a>
+                </div>
+            </div>
+            <div class="footer-column">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#explore">Explore Rwanda</a></li>
+                    <li><a href="#culture">Cultural Experiences</a></li>
+                    <li><a href="#itinerary">Plan Your Trip</a></li>
+                    <li><a href="#reviews">Traveler Reviews</a></li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h3>Contact Us</h3>
+                <ul>
+                    <li><i class="fas fa-map-marker-alt"></i> KN 4 Avenue, Kigali, Rwanda</li>
+                    <li><i class="fas fa-phone"></i> +250 788 123 456</li>
+                    <li><i class="fas fa-envelope"></i> info@discoverrwanda.com</li>
+                    <li><i class="fas fa-clock"></i> Mon-Fri: 8AM - 5PM</li>
+                </ul>
+            </div>
+        </div>
+        <div class="copyright">
+            <p>&copy; 2023 Discover Rwanda. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Header scroll effect
+        window.addEventListener('scroll', function() {
+            const header = document.querySelector('header');
+            if (window.scrollY > 50) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+        });
+
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // Map marker functionality
+        const markers = document.querySelectorAll('.marker');
+        markers.forEach(marker => {
+            marker.addEventListener('click', function() {
+                const location = this.querySelector('.info').textContent;
+                alert(`You selected: ${location}\n\nThis would open a detailed information modal about this location in a complete implementation.`);
+            });
+        });
+
+        // Review carousel
+        const reviews = document.querySelectorAll('.review');
+        const prevBtn = document.querySelector('.prev');
+        const nextBtn = document.querySelector('.next');
+        let currentReview = 0;
+
+        function showReview(index) {
+            reviews.forEach(review => review.classList.remove('active'));
+            reviews[index].classList.add('active');
+        }
+
+        nextBtn.addEventListener('click', function() {
+            currentReview = (currentReview + 1) % reviews.length;
+            showReview(currentReview);
+        });
+
+        prevBtn.addEventListener('click', function() {
+            currentReview = (currentReview - 1 + reviews.length) % reviews.length;
+            showReview(currentReview);
+        });
+
+        // Auto-rotate reviews
+        setInterval(function() {
+            currentReview = (currentReview + 1) % reviews.length;
+            showReview(currentReview);
+        }, 5000);
+
+        // Itinerary generation
+        const generateBtn = document.getElementById('generate-btn');
+        generateBtn.addEventListener('click', function() {
+            alert('Itinerary would be dynamically generated based on selected options in a complete implementation. The current itinerary is a sample.');
+        });
+
+        // Language toggle
+        const langToggle = document.querySelector('.language-toggle');
+        langToggle.addEventListener('click', function() {
+            const currentLang = this.textContent;
+            this.textContent = currentLang === 'EN / KIN' ? 'KIN / EN' : 'EN / KIN';
+            alert('Language would switch between English and Kinyarwanda in a complete implementation.');
+        });
+
+        // Add review button
+        const addReviewBtn = document.querySelector('.add-review');
+        addReviewBtn.addEventListener('click', function() {
+            alert('This would open a form to submit your own review in a complete implementation.');
+        });
+    </script>
+</body>
+</html>

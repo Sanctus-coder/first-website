@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rwanda Transit - Public Transport Tracker</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.7.1/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.7.1/dist/leaflet.css" />
+    <style>
+        :root {
+            --primary: #008751;
+            --secondary: #fcd116;
+            --accent: #00a1de;
+            --dark: #1a3a2d;
+            --light: #f8f9fa;
+            --gray: #6c757d;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f0f5f3;
+            color: #333;
+            overflow-x: hidden;
+        }
+        
+        h1, h2, h3, h4, h5 {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+        }
+        
+        /* Header Styles */
+        header {
+            background: linear-gradient(to right, var(--dark), var(--primary));
+            color: white;
+            padding: 15px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .logo i {
+            font-size: 2rem;
+            color: var(--secondary);
+        }
+        
+        .logo h1 {
+            font-size: 1.8rem;
+        }
+        
+        .logo span {
+            color: var(--secondary);
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 25px;
+        }
+        
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 1.1rem;
+            transition: color 0.3s;
+            position: relative;
+            padding: 8px 0;
+        }
+        
+        nav a:hover {
+            color: var(--secondary);
+        }
+        
+        nav a.active {
+            color: var(--secondary);
+        }
+        
+        nav a.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--secondary);
+        }
+        
+        /* Main Content */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px;
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 25px;
+        }
+        
+        /* Map Section */
+        .map-section {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            overflow: hidden;
+            height: 600px;
+            position: relative;
+        }
+        
+        #map {
+            height: 100%;
+            width: 100%;
+            border-radius: 15px;
+            z-index: 1;
+        }
+        
+        .map-overlay {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 2;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            width: 300px;
+        }
+        
+        .map-overlay h3 {
+            margin-bottom: 15px;
+            color: var(--dark);
+            border-bottom: 2px solid var(--secondary);
+            padding-bottom: 10px;
+        }
+        
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .search-box input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        
+        .search-box button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 0 20px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .search-box button:hover {
+            background: var(--dark);
+        }
+        
+        .map-controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .control-btn {
+            background: white;
+            border: 1px solid #ddd;
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+        
+        .control-btn:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        /* Dashboard Section */
+        .dashboard {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            padding: 25px;
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .card-header h3 {
+            color: var(--dark);
+            font-size: 1.3rem;
+        }
+        
+        .card-header i {
+            color: var(--accent);
+            font-size: 1.5rem;
+        }
+        
+        /* Live Buses */
+        .bus-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .bus-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border-radius: 10px;
+            background: #f8faf9;
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .bus-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            background: white;
+        }
+        
+        .bus-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--secondary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            color: var(--dark);
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        
+        .bus-info {
+            flex: 1;
+        }
+        
+        .bus-info h4 {
+            margin-bottom: 5px;
+            color: var(--dark);
+        }
+        
+        .bus-info p {
+            color: var(--gray);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .bus-status {
+            font-weight: 500;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+        
+        .status-on-time {
+            background: #e8f5e9;
+            color: var(--success);
+        }
+        
+        .status-delayed {
+            background: #fff8e1;
+            color: var(--warning);
+        }
+        
+        /* Route Info */
+        .route-info {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .route-icon {
+            width: 50px;
+            height: 50px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+        
+        .route-details h4 {
+            margin-bottom: 5px;
+            color: var(--dark);
+        }
+        
+        .route-details p {
+            color: var(--gray);
+            font-size: 0.95rem;
+        }
+        
+        .route-stops {
+            list-style: none;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .route-stops li {
+            padding: 10px 15px;
+            border-left: 2px solid #eee;
+            margin-left: 20px;
+            position: relative;
+        }
+        
+        .route-stops li::before {
+            content: '';
+            position: absolute;
+            left: -7px;
+            top: 18px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ddd;
+        }
+        
+        .route-stops li:first-child::before {
+            background: var(--success);
+        }
+        
+        .route-stops li:last-child::before {
+            background: var(--danger);
+        }
+        
+        .route-stops li.active {
+            background: #f0faf7;
+            border-left-color: var(--primary);
+            font-weight: 500;
+        }
+        
+        .route-stops li.active::before {
+            background: var(--primary);
+            transform: scale(1.2);
+        }
+        
+        /* Schedule */
+        .schedule-filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .filter-btn {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            text-align: center;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .filter-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        .schedule-times {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+        
+        .time-slot {
+            background: #f8faf9;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .time-slot:hover {
+            background: var(--primary);
+            color: white;
+        }
+        
+        /* Service Alerts */
+        .alert-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .alert-item {
+            padding: 15px;
+            border-radius: 10px;
+            background: #fff8e1;
+            border-left: 4px solid var(--warning);
+            display: flex;
+            gap: 15px;
+        }
+        
+        .alert-icon {
+            color: var(--warning);
+            font-size: 1.5rem;
+            min-width: 40px;
+        }
+        
+        .alert-content h4 {
+            margin-bottom: 5px;
+            color: var(--dark);
+        }
+        
+        .alert-content p {
+            color: var(--gray);
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+        
+        .alert-date {
+            font-size: 0.85rem;
+            color: var(--gray);
+            margin-top: 5px;
+        }
+        
+        /* Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        
+        .stat-card i {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+        
+        .stat-card h3 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+            color: var(--dark);
+        }
+        
+        .stat-card p {
+            color: var(--gray);
+            font-size: 0.95rem;
+        }
+        
+        /* Footer */
+        footer {
+            background: var(--dark);
+            color: white;
+            padding: 40px 5% 20px;
+            margin-top: 40px;
+        }
+        
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 30px;
+        }
+        
+        .footer-column h3 {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            position: relative;
+            padding-bottom: 10px;
+        }
+        
+        .footer-column h3::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 3px;
+            background: var(--secondary);
+        }
+        
+        .footer-column p {
+            line-height: 1.8;
+            opacity: 0.8;
+            margin-bottom: 20px;
+        }
+        
+        .social-links {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .social-links a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            color: white;
+            transition: all 0.3s;
+        }
+        
+        .social-links a:hover {
+            background: var(--secondary);
+            color: var(--dark);
+            transform: translateY(-3px);
+        }
+        
+        .footer-column ul {
+            list-style: none;
+        }
+        
+        .footer-column ul li {
+            margin-bottom: 12px;
+        }
+        
+        .footer-column ul li a {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            transition: color 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .footer-column ul li a:hover {
+            color: var(--secondary);
+        }
+        
+        .copyright {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            opacity: 0.7;
+            font-size: 0.9rem;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 1100px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+            
+            .map-overlay {
+                width: calc(100% - 40px);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                padding: 15px;
+                gap: 15px;
+            }
+            
+            nav ul {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .map-overlay {
+                position: relative;
+                top: 0;
+                left: 0;
+                width: 100%;
+                margin-bottom: 20px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .schedule-times {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="logo">
+            <i class="fas fa-bus"></i>
+            <h1>Rwanda<span>Transit</span></h1>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="#" class="active">Live Tracker</a></li>
+                <li><a href="#">Routes & Schedules</a></li>
+                <li><a href="#">Fares & Tickets</a></li>
+                <li><a href="#">Service Alerts</a></li>
+                <li><a href="#">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Map Section -->
+        <div class="map-section">
+            <div id="map"></div>
+            <div class="map-overlay">
+                <h3>Track Public Transport</h3>
+                <div class="search-box">
+                    <input type="text" placeholder="Search for a bus stop or route...">
+                    <button><i class="fas fa-search"></i></button>
+                </div>
+                <div class="map-controls">
+                    <div class="control-btn"><i class="fas fa-location-arrow"></i> My Location</div>
+                    <div class="control-btn"><i class="fas fa-bus"></i> Show Buses</div>
+                    <div class="control-btn"><i class="fas fa-map-marker-alt"></i> Show Stops</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard -->
+        <div class="dashboard">
+            <!-- Live Buses Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>Live Buses</h3>
+                    <i class="fas fa-bus"></i>
+                </div>
+                <div class="bus-list">
+                    <div class="bus-item">
+                        <div class="bus-icon">K1</div>
+                        <div class="bus-info">
+                            <h4>Kigali - Gisenyi</h4>
+                            <p><i class="fas fa-road"></i> KN 3 Rd • <span class="bus-status status-on-time">On Time</span></p>
+                        </div>
+                    </div>
+                    <div class="bus-item">
+                        <div class="bus-icon">K5</div>
+                        <div class="bus-info">
+                            <h4>Kigali - Rusizi</h4>
+                            <p><i class="fas fa-road"></i> RN1 Highway • <span class="bus-status status-delayed">Delayed 15min</span></p>
+                        </div>
+                    </div>
+                    <div class="bus-item">
+                        <div class="bus-icon">K3</div>
+                        <div class="bus-info">
+                            <h4>Kigali - Rubavu</h4>
+                            <p><i class="fas fa-road"></i> KK 10 Ave • <span class="bus-status status-on-time">On Time</span></p>
+                        </div>
+                    </div>
+                    <div class="bus-item">
+                        <div class="bus-icon">C2</div>
+                        <div class="bus-info">
+                            <h4>City Center - Kanombe</h4>
+                            <p><i class="fas fa-road"></i> KN 5 Rd • <span class="bus-status status-on-time">On Time</span></p>
+                        </div>
+                    </div>
+                    <div class="bus-item">
+                        <div class="bus-icon">N7</div>
+                        <div class="bus-info">
+                            <h4>Nyarugenge - Kicukiro</h4>
+                            <p><i class="fas fa-road"></i> KG 7 St • <span class="bus-status status-delayed">Delayed 8min</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Route Info Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>Route Information</h3>
+                    <i class="fas fa-route"></i>
+                </div>
+                <div class="route-info">
+                    <div class="route-icon">
+                        <i class="fas fa-bus"></i>
+                    </div>
+                    <div class="route-details">
+                        <h4>K1 - Kigali to Gisenyi</h4>
+                        <p>Total distance: 142km • Duration: ~3 hours</p>
+                    </div>
+                </div>
+                <ul class="route-stops">
+                    <li class="active">Kigali City Center</li>
+                    <li>Nyabugogo Terminal</li>
+                    <li>Gatenga Bus Stop</li>
+                    <li>Muhanga Station</li>
+                    <li>Gitarama Hub</li>
+                    <li>Ruhengeri Terminal</li>
+                    <li>Musanze Center</li>
+                    <li>Rubavu Station</li>
+                    <li>Gisenyi Final Stop</li>
+                </ul>
+            </div>
+
+            <!-- Schedule Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>Schedule for Today</h3>
+                    <i class="far fa-clock"></i>
+                </div>
+                <div class="schedule-filters">
+                    <div class="filter-btn active">K1</div>
+                    <div class="filter-btn">K5</div>
+                    <div class="filter-btn">K3</div>
+                </div>
+                <div class="schedule-times">
+                    <div class="time-slot">06:00 AM</div>
+                    <div class="time-slot">07:30 AM</div>
+                    <div class="time-slot">09:00 AM</div>
+                    <div class="time-slot">10:30 AM</div>
+                    <div class="time-slot">12:00 PM</div>
+                    <div class="time-slot">02:00 PM</div>
+                    <div class="time-slot">04:00 PM</div>
+                    <div class="time-slot">06:00 PM</div>
+                    <div class="time-slot">08:00 PM</div>
+                </div>
+            </div>
+
+            <!-- Service Alerts Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>Service Alerts</h3>
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <div class="alert-list">
+                    <div class="alert-item">
+                        <div class="alert-icon">
+                            <i class="fas fa-exclamation-circle"></i>
+                        </div>
+                        <div class="alert-content">
+                            <h4>Route K5 Delay</h4>
+                            <p>Route K5 to Rusizi is experiencing delays due to road construction on RN1 Highway. Expect additional 15-20 minutes travel time.</p>
+                            <div class="alert-date">Posted: Today, 10:15 AM</div>
+                        </div>
+                    </div>
+                    <div class="alert-item">
+                        <div class="alert-icon">
+                            <i class="fas fa-info-circle"></i>
+                        </div>
+                        <div class="alert-content">
+                            <h4>New Bus Stop Added</h4>
+                            <p>A new bus stop has been added at Kigali Heights Shopping Center on Route C2. Service begins Monday.</p>
+                            <div class="alert-date">Posted: Yesterday, 3:45 PM</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Section -->
+    <div class="container">
+        <div class="card" style="grid-column: 1 / -1;">
+            <div class="card-header">
+                <h3>System Performance</h3>
+                <i class="fas fa-chart-line"></i>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <i class="fas fa-bus"></i>
+                    <h3>142</h3>
+                    <p>Active Buses</p>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <h3>78</h3>
+                    <p>Bus Stops</p>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-route"></i>
+                    <h3>18</h3>
+                    <p>Routes</p>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-users"></i>
+                    <h3>42,380</h3>
+                    <p>Daily Passengers</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-column">
+                <h3>About RwandaTransit</h3>
+                <p>Rwanda's premier public transportation tracking system, providing real-time bus locations, schedules, and service updates to make your commute easier.</p>
+                <div class="social-links">
+                    <a href="#"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-youtube"></i></a>
+                </div>
+            </div>
+            <div class="footer-column">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="#"><i class="fas fa-chevron-right"></i> Live Bus Tracker</a></li>
+                    <li><a href="#"><i class="fas fa-chevron-right"></i> Routes & Schedules</a></li>
+                    <li><a href="#"><i class="fas fa-chevron-right"></i> Fares & Payment</a></li>
+                    <li><a href="#"><i class="fas fa-chevron-right"></i> Service Alerts</a></li>
+                    <li><a href="#"><i class="fas fa-chevron-right"></i> Mobile App</a></li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h3>Contact Us</h3>
+                <ul>
+                    <li><a href="#"><i class="fas fa-map-marker-alt"></i> KN 4 Avenue, Kigali</a></li>
+                    <li><a href="#"><i class="fas fa-phone"></i> +250 788 123 456</a></li>
+                    <li><a href="#"><i class="fas fa-envelope"></i> info@rwandatransit.rw</a></li>
+                    <li><a href="#"><i class="fas fa-clock"></i> Mon-Fri: 6AM - 10PM</a></li>
+                    <li><a href="#"><i class="fas fa-clock"></i> Sat-Sun: 7AM - 9PM</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="copyright">
+            <p>&copy; 2023 RwandaTransit. All rights reserved. | Ministry of Infrastructure, Republic of Rwanda</p>
+        </div>
+    </footer>
+
+    <script>
+        // Initialize the map
+        const map = L.map('map').setView([-1.9403, 29.8739], 12);
+        
+        // Add OpenStreetMap tiles
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(map);
+        
+        // Add bus stops
+        const busStops = [
+            {name: "City Center", coords: [-1.9500, 29.8739], buses: ["K1", "C2", "N7"]},
+            {name: "Nyabugogo Terminal", coords: [-1.9445, 29.9256], buses: ["K1", "K5", "K3"]},
+            {name: "Remera Bus Stop", coords: [-1.9636, 29.8778], buses: ["K5", "C2"]},
+            {name: "Kicukiro Center", coords: [-1.9688, 29.8688], buses: ["N7", "C2"]},
+            {name: "Gisozi Station", coords: [-1.9360, 29.8867], buses: ["K3", "N7"]},
+            {name: "Kimironko Hub", coords: [-1.9534, 29.8567], buses: ["K1", "K5"]}
+        ];
+        
+        busStops.forEach(stop => {
+            const marker = L.marker(stop.coords).addTo(map);
+            marker.bindPopup(`
+                <div style="font-weight: bold; margin-bottom: 8px;">${stop.name}</div>
+                <div>Buses: ${stop.buses.join(', ')}</div>
+                <div style="margin-top: 10px;">
+                    <button style="background: var(--primary); color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer;">
+                        View Schedule
+                    </button>
+                </div>
+            `);
+        });
+        
+        // Add moving buses (simulated)
+        const busRoutes = [
+            {id: "K1", coords: [-1.955, 29.87], direction: 0.001},
+            {id: "K5", coords: [-1.96, 29.88], direction: -0.0005},
+            {id: "K3", coords: [-1.945, 29.89], direction: 0.0008},
+            {id: "C2", coords: [-1.95, 29.86], direction: 0.0006},
+            {id: "N7", coords: [-1.97, 29.87], direction: -0.0007}
+        ];
+        
+        const busIcons = {};
+        
+        busRoutes.forEach(bus => {
+            const icon = L.divIcon({
+                className: 'bus-marker',
+                html: `<div style="background: #e74c3c; color: white; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; border: 2px solid white; box-shadow: 0 0 10px rgba(0,0,0,0.3);">${bus.id}</div>`,
+                iconSize: [30, 30]
+            });
+            
+            busIcons[bus.id] = L.marker(bus.coords, {icon: icon}).addTo(map);
+            busIcons[bus.id].bindPopup(`Bus ${bus.id}<br>Kigali to ${bus.id === 'K1' ? 'Gisenyi' : bus.id === 'K5' ? 'Rusizi' : bus.id === 'K3' ? 'Rubavu' : 'City Route'}`);
+        });
+        
+        // Simulate bus movement
+        setInterval(() => {
+            busRoutes.forEach(bus => {
+                bus.coords[0] += (Math.random() - 0.5) * 0.001;
+                bus.coords[1] += bus.direction + (Math.random() - 0.5) * 0.0002;
+                busIcons[bus.id].setLatLng(bus.coords);
+            });
+        }, 2000);
+        
+        // Bus item click handler
+        document.querySelectorAll('.bus-item').forEach(item => {
+            item.addEventListener('click', function() {
+                const busId = this.querySelector('.bus-icon').textContent;
+                const bus = busRoutes.find(b => b.id === busId);
+                if (bus) {
+                    map.setView(bus.coords, 14);
+                    busIcons[bus.id].openPopup();
+                }
+            });
+        });
+        
+        // Schedule time slot click handler
+        document.querySelectorAll('.time-slot').forEach(slot => {
+            slot.addEventListener('click', function() {
+                document.querySelectorAll('.time-slot').forEach(s => s.style.background = '#f8faf9');
+                this.style.background = 'var(--primary)';
+                this.style.color = 'white';
+            });
+        });
+        
+        // Filter button click handler
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>
